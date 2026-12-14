@@ -68,6 +68,23 @@ Users can choose between three different formats for the D1MiniDev: a bare PCB f
 - Please note that the final assembled size of the device will depend on the chosen components and the use of the optional enclosure.
 
 
+## ESPHome Configuration
+
+`ESPHome Config - Commented.yaml` is the sample configuration. It builds on current ESPHome releases (checked on 2026.11) and reads these values from your `secrets.yaml`:
+
+| Secret | Purpose |
+| --- | --- |
+| `wifi_ssid`, `wifi_password` | Your Wi-Fi network |
+| `fallback_ap_password` | Password for the device's fallback hotspot (8 characters or more) |
+| `api_encryption_key` | Home Assistant API encryption key |
+| `ota_password` | Password for over-the-air updates |
+
+ESPHome generates a hotspot password, an API key and an OTA password when you add a new device. Keep those values, or paste them into the configuration in place of the `!secret` entries. Give every device its own.
+
+Earlier versions of the sample configuration had a fixed fallback hotspot password. If your device was built from one of them, set your own password under `wifi` > `ap` and install the configuration again.
+
+The RGB LED uses the `neopixelbus` platform. Earlier versions used FastLED, which ESPHome no longer builds for the ESP8266. The light keeps its name, so the entity in Home Assistant does not change.
+
 ## Bill of Materials
 
 Most parts are optional based on configuration.
@@ -88,5 +105,7 @@ Most parts are optional based on configuration.
 
 - The silkscreen outline of the ESP8266 is mirrored on v1.0 of the PCB. When assembling follow the assembly pictures instead of using the silkscreen outline for this component.
 - The onboard PTC Fuse is limited to 16V. If using a 24VDC power supply it's recommended to bypass this fuse and use an external fuse.
+- The push buttons are on D3 (GPIO0) and D4 (GPIO2), which the ESP8266 reads at power-up to select its boot mode. Do not hold either button while powering up or resetting the board, or it will not start normally.
+- The MAX6675 measures 0 to 1024°C in 0.25°C steps. It cannot report temperatures below 0°C (32°F).
 - Some D1Mini clones may have issues with the Windows CH340 Driver. If you are unable to connect to the serial device via USB to PC you may need to roll back your drivers.
   - Here is a known working driver: https://web.archive.org/web/20211129002033/http://www.wch-ic.com/downloads/CH341SER_EXE.html

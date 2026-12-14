@@ -1,4 +1,5 @@
-#Updated 2.19.2024 - Changed to match new framework
+#Updated 12.2026 - Builds on current ESPHome releases (checked on 2026.11). The RGB LED now uses NeoPixelBus.
+#d1minidev1_qc_test_02192024.bin was built from the 2.19.2024 version of this file, which used FastLED.
 # Define the ESPHome device and settings
 esphome:
   # Name of the device
@@ -78,24 +79,19 @@ binary_sensor:
       then:
         - logger.log: "Switch 2 pressed"
 
-external_components:
-  - source: github://pr#4257
-    components: [fastled]
-    refresh: always
-
-# Defines a light using the FastLED library for LED strips
+# Defines a light using the NeoPixelBus library for LED strips
 light:
-  - platform: fastled
+  - platform: neopixelbus
     # ID of the light
     id: test_light
-    # Specifies the type of LED chipset used
-    chipset: WS2812B
+    # Specifies the type of LED chipset used (WS2812X is the setting for the WS2812B)
+    variant: WS2812X
     # Specifies the GPIO pin number connected to the LED strip's data input
-    data_pin: D7
+    pin: D7
     # Specifies the number of LEDs in the strip
     num_leds: 1
     # Specifies the color order for the LED chip
-    rgb_order: GRB
+    type: GRB
     # Sets a name for the light
     name: "FastLED WS2811 Light2"
     # Defines various effects that can be applied to the LED strip

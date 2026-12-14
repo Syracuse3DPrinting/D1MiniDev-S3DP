@@ -1,13 +1,14 @@
 #D1MiniDev Sample ESPHome Configuration by Syracuse3DPrinting.com
 # Defines the base configuration for the ESPHome node
-# Updated 02.2024 to work with newer compiler. Fixes issues on update. Uses FastLED 
+# Updated 12.2026 for current ESPHome releases (checked on 2026.11). The RGB LED now uses NeoPixelBus.
+# Three values are read from secrets.yaml and must be your own: fallback_ap_password, api_encryption_key and ota_password.
 esphome:
   # Specifies the name of this node within ESPHome - Rename this to your liking
   name: d1minidev1
 
 # Configures the ESP8266 microcontroller on the board
 esp8266:
-  # Specifies the version of the Arduino framework to use with ESP8266. Note this fastled_clockless Config requries the manually selected framework. Configurations without RGB LED can skip this. 
+  # Specifies the version of the Arduino framework to use with ESP8266. The recommended version works for every part of this configuration.
   framework:
     version: recommended
   # Identifies the board type
@@ -23,8 +24,9 @@ wifi:
   ap:
     # Specifies the fallback hotspot SSID
     ssid: "D1Minidev1 Fallback Hotspot"
-    # Specifies the fallback hotspot password
-    password: "BzVLC0ZzoM9R"
+    # Specifies the fallback hotspot password. Use the one ESPHome generated for your device, or choose your own (8 characters or more)
+    # Add it to secrets.yaml as fallback_ap_password, or paste it here in quotes. Every device should have its own.
+    password: !secret fallback_ap_password
 
 # Enables the Captive Portal feature which is useful during initial setup and debugging
 captive_portal:
@@ -38,14 +40,18 @@ logger:
 # This information is created automatically when you commission a new ESPHome Device within Home Assistant. Copy the values from your new device config here.
 api:
   # Sets an encryption key for secure communication between the node and Home Assistant
+  # Add it to secrets.yaml as api_encryption_key, or paste the generated key here in quotes
   encryption:
-    key: ""
+    key: !secret api_encryption_key
 
 # Enables Over-The-Air (OTA) updates, allowing firmware updates over WiFi
 # This information is created automatically when you commission a new ESPHome Device within Home Assistant. Copy the values from your new device config here.
 ota:
-  # Sets a password to protect OTA updates
-  password: ""
+  # Selects the ESPHome OTA platform (required since ESPHome 2024.6)
+  - platform: esphome
+    # Sets a password to protect OTA updates. Do not leave it empty
+    # Add it to secrets.yaml as ota_password, or paste the generated password here in quotes
+    password: !secret ota_password
 
 # Configures the SPI bus used by the max6675 temperature sensor
 spi:
@@ -84,7 +90,7 @@ binary_sensor:
       number: D4
       # Specifies the pin mode as an input with an internal pull-up resistor
       mode: INPUT_PULLUP
-      # Inverts the binary state (i.e., when the button is pressed, the state is "OFF")
+      # Inverts the pin reading, so the state is "ON" while the button is pressed
       inverted: true
     # Sets a name for the sensor
     name: "D1 Mini Switch 1"
@@ -97,23 +103,19 @@ binary_sensor:
       inverted: true
     name: "D1 Mini Switch 2"
 
-external_components:
-  - source: github://pr#4257
-    components: [fastled]
-    refresh: always
-
-# RGB LED using the FastLED library for LED strips
+# RGB LED using the NeoPixelBus library for LED strips
+# ESPHome no longer builds FastLED for the ESP8266, so this replaces the earlier fastled platform
 light:
-  - platform: fastled
-    # Specifies the type of LED chipset used
-    chipset: WS2812B
+  - platform: neopixelbus
+    # Specifies the type of LED chipset used (WS2812X is the setting for the WS2812B)
+    variant: WS2812X
     # Specifies the GPIO pin number connected to the LED strip's data input
-    data_pin: D7
+    pin: D7
     # Specifies the number of LEDs in the strip
     num_leds: 1
     # Specifies the color order for the LED chip
-    rgb_order: GRB
-    # Sets a name for the light
+    type: GRB
+    # Sets a name for the light. Kept from earlier versions so the entity stays light.fastled_ws2811_light in Home Assistant
     name: "FastLED WS2811 Light"
     # Defines various effects that can be applied to the LED strip
     effects:
