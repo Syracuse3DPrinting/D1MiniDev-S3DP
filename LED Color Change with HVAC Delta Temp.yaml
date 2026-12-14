@@ -1,4 +1,4 @@
-# This automation adjusts the color of a specific light entity (light.fastled_ws2811_light) based on the current value of a sensor (sensor.hvac_delta). If the sensor value is between -5 and 5, the light color will be set to white. If the sensor value is greater than 5, the light color will be set to red. If the sensor value is less than -5, the light color will be set to blue.
+# This automation adjusts the color of a specific light entity (light.fastled_ws2811_light) based on the current value of a sensor (sensor.hvac_delta). If the sensor value is between -5 and 5 (inclusive), the light color will be set to white. If the sensor value is greater than 5, the light color will be set to red. If the sensor value is less than -5, the light color will be set to blue.
 # Add this to automations.yaml - Make sure automation ID is unique
 # Template sensor sensor.hvac_delta must already be created separately
 # Automation ID
@@ -11,6 +11,10 @@
     platform: state
     # The specific entity that triggers this automation when its state changes
     entity_id: sensor.hvac_delta
+  # Skips the run while the sensor has no numeric reading (unavailable or unknown)
+  condition:
+    condition: template
+    value_template: "{{ states('sensor.hvac_delta') | is_number }}"
   # The actions that this automation will perform
   action:
     # The service that will be called
@@ -20,16 +24,15 @@
       entity_id: light.fastled_ws2811_light
     # Additional data passed to the service call
     data:
-      # Conditional color_name setting based on the current value of the 'sensor.hvac_delta' 
+      # Conditional color_name setting based on the current value of the 'sensor.hvac_delta'
+      # Greater than 5 is red, less than -5 is blue, and -5 to 5 (inclusive) is white
+      # Keep notes out of the template below: a line starting with # inside it is sent as part of the color name
       color_name: >
-        {% set delta = states('sensor.hvac_delta') | float %}
-        # If the delta is between -5 and 5 (inclusive), set color_name to 'white'
-        {% if delta < 5 and delta > -5 %}
-          white
-        # If the delta is greater than 5, set color_name to 'red'
-        {% elif delta > 5 %}
+        {% set delta = states('sensor.hvac_delta') | float(0) %}
+        {% if delta > 5 %}
           red
-        # If the delta is less than -5, set color_name to 'blue'
         {% elif delta < -5 %}
           blue
+        {% else %}
+          white
         {% endif %}
