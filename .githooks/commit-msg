@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuse a commit whose message carries AI attribution, or that would be made with a personal
+# address. Enabled by: git config core.hooksPath .githooks
+root=$(git rev-parse --show-toplevel) || exit 0
+check="$root/scripts/attribution-check.sh"
+[ -f "$check" ] || exit 0
+bash "$check" --commit-msg "$1" || exit 1
+bash "$check" --identity || exit 1

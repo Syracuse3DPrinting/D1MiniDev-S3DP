@@ -1,0 +1,7 @@
+#!/bin/sh
+# Check every commit about to be pushed, so one made with --no-verify, in another clone or by
+# another tool is still caught. Enabled by: git config core.hooksPath .githooks
+root=$(git rev-parse --show-toplevel) || exit 0
+check="$root/scripts/attribution-check.sh"
+[ -f "$check" ] || exit 0
+exec bash "$check" --pre-push
